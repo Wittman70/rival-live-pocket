@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Rival Live Pocket</title>
+  <!-- Manifest + iconos PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+  <meta name="theme-color" content="#000000">
+
+  <style>
+:root {
+  --field-inset-left: 1%;
+  --field-inset-right: 1.2%;
+  --field-inset-top: 3%;
+  --field-inset-bottom: 2.6%;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: radial-gradient(circle at top, #020617, #000);
+  color: #e5e7eb;
+  padding: 4px;
+  font-size: 19px;  /* AUMENTADO */
+}
+
+.app {
+  width: 100%;
+  max-width: 1000px;
+  background: rgba(15, 23, 42, 0.97);
+  border-radius: 18px;
+  padding: 14px 10px 12px 10px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 0;
+  }
+  .app {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding: 12px 8px 10px 8px;
+  }
+}
+
+h1 {
+  font-size: 2rem; /* AUMENTADO */
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  font-size: 1.15rem; /* AUMENTADO */
+  color: #d1d5db;
+  margin-bottom: 14px;
+}
+
+.header-card {
+  background: #020617;
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid rgba(55, 65, 81, 0.9);
+  margin-bottom: 16px;
+}
+
+.header-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.3rem; /* AUMENTADO */
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+  flex: 1 1 200px;
+  padding: 12px 12px;
+  border-radius: 10px;
+  border: 1px solid #4b5563;
+  background: #020617;
+  color: #f3f4f6;
+  font-size: 1.12rem; /* AUMENTADO */
+}
+
+.small {
+  font-size: 1.1rem; /* AUMENTADO */
+  color: #e5e7eb;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card {
+  background: #020617;
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid rgba(55, 65, 81, 0.9);
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 1.32rem; /* AUMENTADO */
+}
+
+.mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+  margin-top: 4px;
+}
+
+.mode-btn {
+  border-radius: 999px;
+  border: 1px solid #4b5563;
+  padding: 8px 18px;
+  font-size: 1.15rem; /* AUMENTADO */
+  background: #020617;
+  color: #f3f4f6;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  border-color: #fbbf24;
+  background: linear-gradient(90deg, #fbbf24, #f97316);
+  color: #111827;
+  font-weight: 600;
+}
+
+.mode-help {
+  margin-bottom: 10px;
+  font-size: 1.1rem; /* AUMENTADO */
+  color: #e5e7eb;
+}
+
+.pitch-wrapper {
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.pitch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pitch-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pitch-inner {
+  position: absolute;
+  left: var(--field-inset-left);
+  right: var(--field-inset-right);
+  top: var(--field-inset-top);
+  bottom: var(--field-inset-bottom);
+}
+
+.pitch-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.cell {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.05s ease-out, box-shadow 0.05s ease-out;
+}
+
+.cell:hover {
+  transform: scale(1.02);
+}
+
+.cell.selected {
+  box-shadow: inset 0 0 0 3px rgba(251, 191, 36, 0.9);
+}
+
+.cell-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.pitch-caption {
+  margin-top: 8px;
+  font-size: 1.1rem;  /* AUMENTADO */
+  color: #e5e7eb;
+}
+
+.zone-slider-block {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(55, 65, 81, 0.9);
+}
+
+.zone-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.1rem; /* AUMENTADO */
+  color: #e5e7eb;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.zone-slider-value {
+  font-weight: 700;
+  color: #fbbf24;
+  font-size: 1.2rem; /* AUMENTADO */
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+.slider-block {
+  margin-bottom: 12px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.12rem; /* AUMENTADO */
+  color: #e5e7eb;
+  margin-bottom: 6px;
+}
+
+.slider-label span:last-child {
+  font-weight: 700;
+  color: #facc15;
+  font-size: 1.12rem; /* AUMENTADO */
+}
+
+.section-subtitle {
+  margin-top: 12px;
+  margin-bottom: 8px;
+  font-size: 1.18rem; /* AUMENTADO */
+  font-weight: 600;
+  color: #f9fafb;
+}
+
+textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  border-radius: 10px;
+  border: 1px solid #4b5563;
+  background: #020617;
+  color: #f3f4f6;
+  padding: 10px 12px;
+  font-size: 1.15rem; /* AUMENTADO */
+}
+
+.footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(55, 65, 81, 0.9);
+}
+
+#generate-summary {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 1.25rem; /* AUMENTADO */
+  font-weight: 700;
+  background: linear-gradient(90deg, #fbbf24, #f97316);
+  color: #020617;
+  margin-bottom: 12px;
+}
+
+#generate-summary:active {
+  transform: scale(0.98);
+}
+
+#summary {
+  font-size: 1.12rem; /* AUMENTADO */
+  line-height: 1.45;
+  white-space: pre-line;
+}
+</style>
+
+
+
+
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Rival Live Pocket</h1>
+      <div class="subtitle">Organización ofensiva y defensiva del rival en directo.</div>
+
+      <div class="header-card">
+        <h2>Contexto del partido</h2>
+        <div class="field-row">
+          <input id="rival" type="text" placeholder="Rival (ej. Ajax)" />
+          <input id="competition" type="text" placeholder="Competición / Jornada (ej. Eredivisie – J12)" />
+        </div>
+        <div class="field-row">
+          <input id="matchDate" type="date" />
+          <input id="venue" type="text" placeholder="Lugar / campo (ej. Johan Cruyff Arena)" />
+        </div>
+        <div class="small">Rival, competición, fecha y campo.</div>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <!-- BLOQUE CAMPO + CONTEXTOS -->
+      <section class="card">
+        <h2>Mapa de campo (organización)</h2>
+
+        <div class="mode-toggle">
+          <button class="mode-btn active" data-mode="ofensiva">Organización ofensiva</button>
+          <button class="mode-btn" data-mode="defensiva">Organización defensiva</button>
+        </div>
+
+        <div class="small mode-help" id="modeHelpText">
+          Valora cuánto pesa esta zona en el ataque del rival: construcción, progresión y generación de peligro.
+        </div>
+
+        <!-- CAMPO -->
+        <div class="pitch-wrapper">
+          <div class="pitch">
+            <img src="Campo_limpio.jpg" alt="Campo de fútbol" class="pitch-image" />
+            <div class="pitch-inner">
+              <div class="pitch-grid" id="pitchGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pitch-caption" id="pitchCaption">
+          Modo: <strong>organización ofensiva</strong>.
+          Zona seleccionada: <span id="selectedZoneText">ninguna</span>.
+        </div>
+
+        <!-- PESO GENERAL DE LA ZONA -->
+        <div class="zone-slider-block">
+          <div class="zone-slider-label">
+            <span>Peso de la zona seleccionada (0–100)</span>
+            <span class="zone-slider-value" id="zoneWeightValue">0</span>
+          </div>
+          <input id="zoneWeight" type="range" min="0" max="100" step="5" value="0" />
+          <div class="small">
+            0 = sin relevancia · 50 = importancia media · 100 = zona clave en esta fase.
+          </div>
+        </div>
+
+        <!-- CONTEXTOS (solo selector) -->
+        <div id="contextosOf" style="margin-top:12px;">
+          <div class="section-subtitle">Contextos ofensivos</div>
+
+          <select id="contextOfSelect">
+            <option value="" disabled selected>Elige un contexto…</option>
+            <option>Construcción</option>
+            <option>Progresión</option>
+            <option>Creación</option>
+            <option>Finalización</option>
+            <option>Juego interior</option>
+            <option>Juego exterior</option>
+            <option>Movilidad</option>
+            <option>Último pase</option>
+          </select>
+
+          <div class="small" style="margin-top:4px;">
+            Cada zona puede tener varios contextos.
+            El peso del contexto será el mismo que la zona.
+          </div>
+        </div>
+
+        <div id="contextosDef" style="margin-top:12px; display:none;">
+          <div class="section-subtitle">Contextos defensivos</div>
+
+          <select id="contextDefSelect">
+            <option value="" disabled selected>Elige un contexto…</option>
+            <option>Presión</option>
+            <option>Recuperación de balón</option>
+            <option>Repliegue</option>
+            <option>Contención</option>
+            <option>Cierre de espacios</option>
+            <option>Protección interior</option>
+            <option>Protección exterior</option>
+            <option>Desorganización</option>
+          </select>
+
+          <div class="small" style="margin-top:4px;">
+            Cada zona puede tener varios contextos.
+            El peso del contexto será el mismo que la zona.
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE SENSACIONES + POSICIONES + NOTAS -->
+      <section class="card">
+        <h2>Sensaciones globales del rival</h2>
+
+        <!-- SENSACIONES OFENSIVAS -->
+        <div id="sensOf">
+          <div class="section-subtitle">Ofensivas (0–5)</div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Juego (0 = elaborado — 5 = directo)</span>
+              <span id="of_juego_v">0</span>
+            </div>
+            <input id="of_juego" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Ataque (0 = por fuera — 5 = por dentro)</span>
+              <span id="of_ataque_v">0</span>
+            </div>
+            <input id="of_ataque" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Progresión (0 = lenta — 5 = rápida)</span>
+              <span id="of_prog_v">0</span>
+            </div>
+            <input id="of_prog" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Uso de extremos (0 = poco — 5 = mucho)</span>
+              <span id="of_extremos_v">0</span>
+            </div>
+            <input id="of_extremos" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Conexión con puntas (0 = escasa — 5 = constante)</span>
+              <span id="of_puntas_v">0</span>
+            </div>
+            <input id="of_puntas" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Último tercio (0 = poco eficaz — 5 = muy eficaz)</span>
+              <span id="of_tercio_v">0</span>
+            </div>
+            <input id="of_tercio" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Presencia en área (0 = baja — 5 = alta)</span>
+              <span id="of_area_v">0</span>
+            </div>
+            <input id="of_area" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Transición ofensiva (0 = débil — 5 = peligrosa)</span>
+              <span id="of_trans_v">0</span>
+            </div>
+            <input id="of_trans" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Peligro ABP (0 = nulo — 5 = muy alto)</span>
+              <span id="of_abp_v">0</span>
+            </div>
+            <input id="of_abp" type="range" min="0" max="5" />
+          </div>
+        </div>
+
+        <!-- SENSACIONES DEFENSIVAS -->
+        <div id="sensDef" style="display:none;">
+          <div class="section-subtitle">Defensivas (0–5)</div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Transición defensiva (0 = lenta — 5 = eficaz)</span>
+              <span id="def_trans_v">0</span>
+            </div>
+            <input id="def_trans" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Presión (0 = pasiva — 5 = agresiva)</span>
+              <span id="def_presion_v">0</span>
+            </div>
+            <input id="def_presion" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Repliegue (0 = lento — 5 = ordenado)</span>
+              <span id="def_repliegue_v">0</span>
+            </div>
+            <input id="def_repliegue" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Agresividad (0 = pasiva — 5 = muy agresiva)</span>
+              <span id="def_agresividad_v">0</span>
+            </div>
+            <input id="def_agresividad" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Bloque (0 = desorganizado — 5 = compacto)</span>
+              <span id="def_bloque_v">0</span>
+            </div>
+            <input id="def_bloque" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Duelos defensivos (0 = pierde — 5 = gana)</span>
+              <span id="def_duelos_v">0</span>
+            </div>
+            <input id="def_duelos" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Altura defensiva (0 = muy baja — 5 = muy alta)</span>
+              <span id="def_altura_v">0</span>
+            </div>
+            <input id="def_altura" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Defensa ABP (0 = débil — 5 = segura)</span>
+              <span id="def_abp_v">0</span>
+            </div>
+            <input id="def_abp" type="range" min="0" max="5" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Solidez defensiva (0 = frágil — 5 = sólida)</span>
+              <span id="def_solidez_v">0</span>
+            </div>
+            <input id="def_solidez" type="range" min="0" max="5" />
+          </div>
+        </div>
+
+        <!-- POSICIONES -->
+        <h2 style="margin-top:12px;">Importancia por posición (0–5)</h2>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Punta</span>
+            <span id="pos_punta_v">0</span>
+          </div>
+          <input id="pos_punta" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Extremo izquierdo</span>
+            <span id="pos_exi_v">0</span>
+          </div>
+          <input id="pos_exi" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Extremo derecho</span>
+            <span id="pos_exd_v">0</span>
+          </div>
+          <input id="pos_exd" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Media punta</span>
+            <span id="pos_mp_v">0</span>
+          </div>
+          <input id="pos_mp" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Centrocampista</span>
+            <span id="pos_mc_v">0</span>
+          </div>
+          <input id="pos_mc" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Lateral izquierdo</span>
+            <span id="pos_li_v">0</span>
+          </div>
+          <input id="pos_li" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Lateral derecho</span>
+            <span id="pos_ld_v">0</span>
+          </div>
+          <input id="pos_ld" type="range" min="0" max="5" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-label">
+            <span>Centrales</span>
+            <span id="pos_cen_v">0</span>
+          </div>
+          <input id="pos_cen" type="range" min="0" max="5" />
+        </div>
+
+        <h2 style="margin-top:14px;">Notas personales</h2>
+        <textarea id="notes" placeholder="Detalles que quieras recordar: ajustes, emparejamientos, comportamientos de jugadores clave..."></textarea>
+      </section>
+
+    </main>
+
+<footer class="footer">
+  <button id="generate-summary">Generar resumen rápido</button>
+  <button id="export-pdf">Exportar resumen a PDF</button>
+
+  <div id="summary" class="small">
+    Aquí aparecerá un resumen basado en el mapa ofensivo/defensivo y tus sensaciones.
+  </div>
+</footer>
+</div>
+
+
+  <script>
+  ////////////////////////////////////////////////////////////////////////////////
+  // MODOS (OFENSIVA / DEFENSIVA)
+  ////////////////////////////////////////////////////////////////////////////////
+
+  const modes = {
+    ofensiva: {
+      key: "ofensiva",
+      label: "organización ofensiva",
+      color: { r: 248, g: 113, b: 113 }
+    },
+    defensiva: {
+      key: "defensiva",
+      label: "organización defensiva",
+      color: { r: 56, g: 189, b: 248 }
+    }
+  };
+
+  const modeHelpTexts = {
+    ofensiva: "Valora cuánto pesa esta zona en el ataque del rival: construcción, progresión y generación de peligro.",
+    defensiva: "Valora cuánto condiciona esta zona el comportamiento defensivo del rival: presión, bloque y espacios que concede."
+  };
+
+  let currentMode  = "ofensiva";
+  let selectedCell = null; // índice 0–15
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // ZONAS (texto descriptivo)
+  ////////////////////////////////////////////////////////////////////////////////
+
+  const zoneLabels = [
+    "banda izquierda baja",
+    "banda izquierda medio-baja",
+    "banda izquierda medio-alta",
+    "banda izquierda alta",
+    "carril interior izq. bajo",
+    "carril interior izq. medio-bajo",
+    "carril interior izq. medio-alto",
+    "carril interior izq. alto",
+    "carril interior der. bajo",
+    "carril interior der. medio-bajo",
+    "carril interior der. medio-alto",
+    "carril interior der. alto",
+    "banda derecha baja",
+    "banda derecha medio-baja",
+    "banda derecha medio-alta",
+    "banda derecha alta"
+  ];
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // PESOS POR ZONA (visual) + CONTEXTOS GUARDADOS
+  ////////////////////////////////////////////////////////////////////////////////
+
+  // Peso visual de la zona (0–100) por modo (se limpia al cambiar contexto)
+  const zoneWeights = {
+    ofensiva: Array(16).fill(0),
+    defensiva: Array(16).fill(0)
+  };
+
+  // Contextos guardados por zona y modo:
+  // zoneContexts[modo][zona] = [ { contexto: "Progresión", peso: 60 }, ... ]
+  const zoneContexts = {
+    ofensiva: Array.from({ length: 16 }, () => []),
+    defensiva: Array.from({ length: 16 }, () => [])
+  };
+
+  const contextOfNames = [
+    "Construcción", "Progresión", "Creación", "Finalización",
+    "Juego interior", "Juego exterior", "Movilidad", "Último pase"
+  ];
+
+  const contextDefNames = [
+    "Presión", "Recuperación de balón", "Repliegue", "Contención",
+    "Cierre de espacios", "Protección interior",
+    "Protección exterior", "Desorganización"
+  ];
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // REFERENCIAS DOM
+  ////////////////////////////////////////////////////////////////////////////////
+
+  const pitchGrid        = document.getElementById("pitchGrid");
+  const modeHelpEl       = document.getElementById("modeHelpText");
+  const pitchCaption     = document.getElementById("pitchCaption");
+  const selectedZoneText = document.getElementById("selectedZoneText");
+
+  const zoneWeightSlider = document.getElementById("zoneWeight");
+  const zoneWeightValue  = document.getElementById("zoneWeightValue");
+
+  const contextOfSelect  = document.getElementById("contextOfSelect");
+  const contextDefSelect = document.getElementById("contextDefSelect");
+
+  const contextosOf      = document.getElementById("contextosOf");
+  const contextosDef     = document.getElementById("contextosDef");
+
+  const sensOfBlock      = document.getElementById("sensOf");
+  const sensDefBlock     = document.getElementById("sensDef");
+
+  const summaryEl        = document.getElementById("summary");
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // CREAR CELDAS DEL CAMPO
+  ////////////////////////////////////////////////////////////////////////////////
+
+  function createPitchCells() {
+    pitchGrid.innerHTML = "";
+    for (let i = 0; i < 16; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+
+      const layer = document.createElement("div");
+      layer.className = "cell-layer";
+      layer.id = `cell-layer-${i}`;
+      cell.appendChild(layer);
+
+      cell.onclick = () => handleCellClick(i);
+
+      pitchGrid.appendChild(cell);
+    }
+    renderHeatmap();
+  }
+
+  function handleCellClick(index) {
+    selectedCell = index;
+    const w = zoneWeights[currentMode][index] ?? 0;
+    zoneWeightSlider.value      = w;
+    zoneWeightValue.textContent = w;
+    selectedZoneText.textContent = zoneLabels[index];
+    renderHeatmap();
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // CONTEXTO ACTIVO (según modo)
+  ////////////////////////////////////////////////////////////////////////////////
+
+  function getActiveContextName() {
+    if (currentMode === "ofensiva") {
+      return contextOfSelect.value || null;
+    } else {
+      return contextDefSelect.value || null;
+    }
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // SLIDER PESO DE ZONA → ACTUALIZA ZONA + CONTEXTO
+  ////////////////////////////////////////////////////////////////////////////////
+
+  zoneWeightSlider.addEventListener("input", () => {
+    if (selectedCell === null) return;
+
+    const newWeight = Number(zoneWeightSlider.value);
+    zoneWeights[currentMode][selectedCell] = newWeight;
+    zoneWeightValue.textContent = newWeight;
+
+    const ctxName = getActiveContextName();
+    if (ctxName) {
+      const list = zoneContexts[currentMode][selectedCell];
+      const idx  = list.findIndex(c => c.contexto === ctxName);
+
+      if (newWeight === 0) {
+        if (idx >= 0) list.splice(idx, 1);
+      } else {
+        if (idx >= 0) {
+          list[idx].peso = newWeight;
+        } else {
+          list.push({ contexto: ctxName, peso: newWeight });
+        }
+      }
+    }
+
+    renderHeatmap();
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // CAMBIO DE CONTEXTO → CAMPO LIMPIO (pero datos guardados se mantienen)
+  ////////////////////////////////////////////////////////////////////////////////
+
+  if (contextOfSelect) {
+    contextOfSelect.addEventListener("change", () => {
+      if (currentMode !== "ofensiva") return;
+      zoneWeights.ofensiva = Array(16).fill(0);
+      selectedCell = null;
+      zoneWeightSlider.value = 0;
+      zoneWeightValue.textContent = 0;
+      selectedZoneText.textContent = "ninguna";
+      renderHeatmap();
+    });
+  }
+
+  if (contextDefSelect) {
+    contextDefSelect.addEventListener("change", () => {
+      if (currentMode !== "defensiva") return;
+      zoneWeights.defensiva = Array(16).fill(0);
+      selectedCell = null;
+      zoneWeightSlider.value = 0;
+      zoneWeightValue.textContent = 0;
+      selectedZoneText.textContent = "ninguna";
+      renderHeatmap();
+    });
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // MOSTRAR BLOQUES SEGÚN MODO
+  ////////////////////////////////////////////////////////////////////////////////
+
+  function updateModeVisibility() {
+    if (currentMode === "ofensiva") {
+      sensOfBlock.style.display = "block";
+      sensDefBlock.style.display = "none";
+      contextosOf.style.display  = "block";
+      contextosDef.style.display = "none";
+    } else {
+      sensOfBlock.style.display = "none";
+      sensDefBlock.style.display = "block";
+      contextosOf.style.display  = "none";
+      contextosDef.style.display = "block";
+    }
+  }
+
+  function updateModeTexts() {
+    modeHelpEl.textContent = modeHelpTexts[currentMode];
+    pitchCaption.innerHTML =
+      `Modo: <strong>${modes[currentMode].label}</strong>. ` +
+      `Zona seleccionada: <span>${selectedZoneText.textContent}</span>.`;
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // HEATMAP
+  ////////////////////////////////////////////////////////////////////////////////
+
+  function renderHeatmap() {
+    const { r, g, b } = modes[currentMode].color;
+    const vals = zoneWeights[currentMode];
+
+    for (let i = 0; i < 16; i++) {
+      const v     = vals[i];
+      const layer = document.getElementById(`cell-layer-${i}`);
+      const cell  = pitchGrid.children[i];
+
+      if (v <= 0) {
+        layer.style.opacity = 0;
+      } else {
+        const alpha = 0.7 * (v / 100);
+        layer.style.backgroundColor = `rgba(${r},${g},${b},${alpha})`;
+        layer.style.opacity = alpha;
+      }
+
+      if (selectedCell === i) cell.classList.add("selected");
+      else cell.classList.remove("selected");
+    }
+
+    updateModeTexts();
+    updateModeVisibility();
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // CAMBIO DE MODO (OFENSIVA / DEFENSIVA)
+  ////////////////////////////////////////////////////////////////////////////////
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      currentMode = btn.dataset.mode;
+
+      document.querySelectorAll(".mode-btn").forEach(b =>
+        b.classList.remove("active")
+      );
+      btn.classList.add("active");
+
+      // limpiar visual del modo actual
+      zoneWeights[currentMode] = Array(16).fill(0);
+      selectedCell = null;
+      zoneWeightSlider.value = 0;
+      zoneWeightValue.textContent = 0;
+      selectedZoneText.textContent = "ninguna";
+
+      renderHeatmap();
+    };
+  });
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // SLIDERS DE SENSACIONES (0–5)
+  ////////////////////////////////////////////////////////////////////////////////
+
+  function setupSlider(id) {
+    const slider = document.getElementById(id);
+    const value  = document.getElementById(id + "_v");
+    if (!slider || !value) return;
+
+    value.textContent = slider.value;
+    slider.addEventListener("input", () => {
+      value.textContent = slider.value;
+    });
+  }
+
+  // ofensivas
+  [
+    "of_juego","of_ataque","of_prog","of_extremos","of_puntas",
+    "of_tercio","of_area","of_trans","of_abp"
+  ].forEach(setupSlider);
+
+  // defensivas
+  [
+    "def_trans","def_presion","def_repliegue","def_agresividad",
+    "def_bloque","def_duelos","def_altura","def_abp","def_solidez"
+  ].forEach(setupSlider);
+
+  // importancia por posición
+  [
+    "pos_punta","pos_exi","pos_exd","pos_mp",
+    "pos_mc","pos_li","pos_ld","pos_cen"
+  ].forEach(setupSlider);
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // ZONAS Z1–Z16 PARA RESUMEN
+  ////////////////////////////////////////////////////////////////////////////////
+
+  const zoneCodes = [
+    "Z1","Z2","Z3","Z4",
+    "Z5","Z6","Z7","Z8",
+    "Z9","Z10","Z11","Z12",
+    "Z13","Z14","Z15","Z16"
+  ];
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // RESUMEN AUTOMÁTICO (Contexto – ZN (peso/100))
+  ////////////////////////////////////////////////////////////////////////////////
+
+  function buildContextSummaryForMode(modeKey) {
+    const ctxMap = {}; // "contexto|zonaIndex" → peso acumulado
+
+    for (let z = 0; z < 16; z++) {
+      const ctxList = zoneContexts[modeKey][z] || [];
+      ctxList.forEach(obj => {
+        const key = `${obj.contexto}|${z}`;
+        if (!ctxMap[key]) ctxMap[key] = 0;
+        ctxMap[key] += obj.peso;
+      });
+    }
+
+    const entries = Object.entries(ctxMap).map(([key, peso]) => {
+      const [contexto, zStr] = key.split("|");
+      const zoneIndex = Number(zStr);
+      return { contexto, zoneIndex, peso };
+    });
+
+    if (!entries.length) return [];
+
+    entries.sort((a, b) => b.peso - a.peso);
+
+    return entries.map(e => {
+      const zCode = zoneCodes[e.zoneIndex] || `Z${e.zoneIndex + 1}`;
+      return `${e.contexto} – ${zCode} (${e.peso}/100)`;
+    });
+  }
+
+  // tablas para sensaciones y posiciones en el resumen
+  const sensacionesOf = [
+    { id: "of_juego",      label: "Juego",               desc: "0 = elaborado — 5 = directo" },
+    { id: "of_ataque",     label: "Ataque",              desc: "0 = por fuera — 5 = por dentro" },
+    { id: "of_prog",       label: "Progresión",          desc: "0 = lenta — 5 = rápida" },
+    { id: "of_extremos",   label: "Uso de extremos",     desc: "0 = poco — 5 = mucho" },
+    { id: "of_puntas",     label: "Conexión con puntas", desc: "0 = escasa — 5 = constante" },
+    { id: "of_tercio",     label: "Último tercio",       desc: "0 = poco eficaz — 5 = muy eficaz" },
+    { id: "of_area",       label: "Presencia en área",   desc: "0 = baja — 5 = alta" },
+    { id: "of_trans",      label: "Transición ofensiva", desc: "0 = débil — 5 = peligrosa" },
+    { id: "of_abp",        label: "Peligro ABP",         desc: "0 = nulo — 5 = muy alto" }
+  ];
+
+  const sensacionesDef = [
+    { id: "def_trans",      label: "Transición defensiva", desc: "0 = lenta — 5 = eficaz" },
+    { id: "def_presion",    label: "Presión",              desc: "0 = pasiva — 5 = agresiva" },
+    { id: "def_repliegue",  label: "Repliegue",            desc: "0 = lento — 5 = ordenado" },
+    { id: "def_agresividad",label: "Agresividad",          desc: "0 = pasiva — 5 = muy agresiva" },
+    { id: "def_bloque",     label: "Bloque",               desc: "0 = desorganizado — 5 = compacto" },
+    { id: "def_duelos",     label: "Duelos defensivos",    desc: "0 = pierde — 5 = gana" },
+    { id: "def_altura",     label: "Altura defensiva",     desc: "0 = muy baja — 5 = muy alta" },
+    { id: "def_abp",        label: "Defensa ABP",          desc: "0 = débil — 5 = segura" },
+    { id: "def_solidez",    label: "Solidez defensiva",    desc: "0 = frágil — 5 = sólida" }
+  ];
+
+  const posiciones = [
+    { id: "pos_punta", label: "Punta" },
+    { id: "pos_exi",   label: "Extremo izquierdo" },
+    { id: "pos_exd",   label: "Extremo derecho" },
+    { id: "pos_mp",    label: "Media punta" },
+    { id: "pos_mc",    label: "Centrocampista" },
+    { id: "pos_li",    label: "Lateral izquierdo" },
+    { id: "pos_ld",    label: "Lateral derecho" },
+    { id: "pos_cen",   label: "Centrales" }
+  ];
+
+  function generateSummary() {
+    const rivalTxt       = document.getElementById("rival").value || "el rival";
+    const competitionTxt = document.getElementById("competition").value || "";
+    const dateTxt        = document.getElementById("matchDate").value || "";
+    const venueTxt       = document.getElementById("venue").value || "";
+    const notes          = document.getElementById("notes").value.trim();
+
+    const lines = [];
+
+    // CABECERA
+    let header = `Informe rápido de ${rivalTxt}`;
+    if (competitionTxt) header += ` – ${competitionTxt}`;
+    if (dateTxt)        header += ` (${dateTxt})`;
+    if (venueTxt)       header += `, ${venueTxt}`;
+    lines.push(header + ".");
+    lines.push("");
+
+    // ORGANIZACIÓN OFENSIVA
+    const offLines = buildContextSummaryForMode("ofensiva");
+    lines.push("Organización ofensiva:");
+    if (offLines.length) {
+      offLines.forEach(l => lines.push(`– ${l}`));
+    } else {
+      lines.push("– (sin contextos marcados)");
+    }
+    lines.push("");
+
+    // ORGANIZACIÓN DEFENSIVA
+    const defLines = buildContextSummaryForMode("defensiva");
+    lines.push("Organización defensiva:");
+    if (defLines.length) {
+      defLines.forEach(l => lines.push(`– ${l}`));
+    } else {
+      lines.push("– (sin contextos marcados)");
+    }
+
+    // SENSACIONES OFENSIVAS
+    const sensOfValues = sensacionesOf.map(s => ({
+      ...s,
+      value: Number(document.getElementById(s.id).value || 0)
+    }));
+    if (sensOfValues.some(s => s.value > 0)) {
+      lines.push("");
+      lines.push("Sensaciones ofensivas (0–5):");
+      sensOfValues.forEach(s => {
+        lines.push(`– ${s.label}: ${s.value}/5 (${s.desc})`);
+      });
+    }
+
+    // SENSACIONES DEFENSIVAS
+    const sensDefValues = sensacionesDef.map(s => ({
+      ...s,
+      value: Number(document.getElementById(s.id).value || 0)
+    }));
+    if (sensDefValues.some(s => s.value > 0)) {
+      lines.push("");
+      lines.push("Sensaciones defensivas (0–5):");
+      sensDefValues.forEach(s => {
+        lines.push(`– ${s.label}: ${s.value}/5 (${s.desc})`);
+      });
+    }
+
+    // IMPORTANCIA POR POSICIÓN
+    const posValues = posiciones.map(p => ({
+      ...p,
+      value: Number(document.getElementById(p.id).value || 0)
+    }));
+    if (posValues.some(p => p.value > 0)) {
+      lines.push("");
+      lines.push("Importancia por posición (0–5):");
+      posValues.forEach(p => {
+        lines.push(`– ${p.label}: ${p.value}/5`);
+      });
+    }
+
+    // NOTAS PERSONALES
+    if (notes) {
+      lines.push("");
+      lines.push("Notas personales:");
+      lines.push(notes);
+    }
+
+    summaryEl.textContent = lines.join("\n");
+  }
+
+  document.getElementById("generate-summary").onclick = generateSummary;
+// Exportar resumen a PDF usando el diálogo de impresión del navegador
+document.getElementById("export-pdf").onclick = () => {
+  // Si aún no hay resumen, lo generamos primero
+  if (
+    !summaryEl.textContent.trim() ||
+    summaryEl.textContent.includes("Aquí aparecerá un resumen")
+  ) {
+    generateSummary();
+  }
+
+  const contenido = summaryEl.textContent || "";
+
+  // Abrimos una ventana nueva con solo el resumen
+  const win = window.open("", "_blank");
+  if (!win) return; // por si el navegador bloquea popups
+
+  win.document.write(`
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="UTF-8" />
+      <title>Resumen Rival Live Pocket</title>
+    </head>
+    <body style="font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:#0b1120; color:#f9fafb; padding:20px; white-space:pre-wrap;">
+      <h1 style="font-size:20px; margin-bottom:12px;">Resumen Rival Live Pocket</h1>
+      <pre style="font-size:14px; line-height:1.4; margin:0;">${contenido.replace(/</g, "&lt;")}</pre>
+      <script>
+        window.onload = function() { window.print(); };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  win.document.close();
+};
+
+
+  ////////////////////////////////////////////////////////////////////////////////
+  // INICIO
+  ////////////////////////////////////////////////////////////////////////////////
+
+  createPitchCells();
+  renderHeatmap();
+  </script>
+
+  <!-- REGISTRO DEL SERVICE WORKER -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("Service Worker registrado"))
+        .catch(err => console.log("Error SW:", err));
+    }
+  </script>
+</body>
+</html>
